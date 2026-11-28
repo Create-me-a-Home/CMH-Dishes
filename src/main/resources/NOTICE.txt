@@ -1,0 +1,3 @@
+CMH Served Dishes - GNU GPL v3 with additional terms (see LICENSE and NOTICE in the source repository)
+
+CMH Served Dishes: textures are painted from the colors of the item icons, in a style inspired by Display Delight and Fresh Food. No files were copied from those mods.
