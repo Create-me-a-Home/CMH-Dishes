@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cmh_dishes_gametest",
+  "version": "1.0.0",
+  "name": "CMH Served Dishes GameTests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["dev.cmh.dishes.DishBlockTests", "dev.cmh.dishes.DishPlacementTests", "dev.cmh.dishes.DishEatingTests"] },
+  "depends": { "cmh_dishes": "*" }
+}

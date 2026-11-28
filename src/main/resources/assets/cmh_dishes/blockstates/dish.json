@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "cmh_dishes:block/dish_base" },
+    "facing=east": { "model": "cmh_dishes:block/dish_base" },
+    "facing=south": { "model": "cmh_dishes:block/dish_base" },
+    "facing=west": { "model": "cmh_dishes:block/dish_base" }
+  }
+}
