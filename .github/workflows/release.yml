@@ -1,0 +1,69 @@
+name: Release
+
+# Un tag v<version> pousse par le formulaire CMH : release construit l'addon, cree la Release GitHub,
+# et publie sur Modrinth seulement si la variable MODRINTH_PROJECT_ID du depot est definie.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      ADDON: ${{ github.event.repository.name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Check version and changelog
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME different de mod_version $version"; exit 1
+          fi
+          awk -v v="## $version" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed '/./,$!d' > release-notes.md
+          [ -n "$(tr -d '[:space:]' < release-notes.md)" ] || { echo "::error::Section ## $version absente ou vide dans CHANGELOG.md"; exit 1; }
+          case "$version" in *alpha*) type=alpha ;; *beta*|*rc*) type=beta ;; *) type=release ;; esac
+          { echo "VERSION=$version"; echo "TYPE=$type"; echo "FILE=build/libs/$ADDON-$version.jar"; } >> "$GITHUB_ENV"
+
+      - name: Build
+        run: bash ./gradlew build
+
+      - name: GitHub Release
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then echo "Release $GITHUB_REF_NAME existe deja, ignoree."; exit 0; fi
+          pre=(); [ "$TYPE" = release ] || pre=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" "$FILE" --title "$VERSION" --notes-file release-notes.md "${pre[@]}"
+
+      - name: Modrinth
+        if: vars.MODRINTH_PROJECT_ID != ''
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          api=https://api.modrinth.com/v2
+          existing=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID/version" \
+            | jq --arg v "$VERSION" '[.[] | select(.version_number == $v)] | length')
+          if [ "$existing" != "0" ]; then echo "Modrinth: $VERSION existe deja, ignore."; exit 0; fi
+          # P7dR8mSH = Fabric API
+          data=$(jq -n --arg p "$MODRINTH_PROJECT_ID" --arg v "$VERSION" --arg t "$TYPE" --rawfile c release-notes.md '{
+            project_id: $p, name: $v, version_number: $v, changelog: $c,
+            game_versions: ["1.20.1"], loaders: ["fabric"], version_type: $t, featured: true,
+            dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
+            file_parts: ["file"], primary_file: "file"}')
+          curl -fsS -X POST "$api/version" -H "Authorization: $MODRINTH_TOKEN" \
+            -F "data=$data;type=application/json" -F "file=@$FILE;type=application/java-archive" \
+            | jq '{id, version_number}'
