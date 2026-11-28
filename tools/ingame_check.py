@@ -9,8 +9,8 @@ import json, os, re, shutil, socket, subprocess, sys, time, types
 from pathlib import Path
 
 ADDON = Path(__file__).resolve().parents[1]
-# The pack's test tools (Create Me a Home internal repo): CMH_PACK_DIR, or a sibling Modpacks/ checkout.
-TOOLS = Path(os.environ.get('CMH_PACK_DIR', ADDON.parent / 'Modpacks' / 'CreateMeAHome')) / 'tools'
+# The pack's test tools: CMH_PACK_DIR, or the CMH Modpack checkout next to the CMH Addons folder.
+TOOLS = Path(os.environ.get('CMH_PACK_DIR', ADDON.parents[1] / 'CMH Modpack' / 'CreateMeAHome')) / 'tools'
 sys.path.insert(0, str(TOOLS))
 import perf_bench as pb  # noqa: E402
 sys.stdout.reconfigure(errors='replace')
