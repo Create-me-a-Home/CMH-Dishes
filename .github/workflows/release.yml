@@ -1,10 +1,10 @@
 name: Release
 
-# Un tag v<version> pousse par le formulaire CMH : release construit l'addon, cree la Release GitHub,
-# et publie sur Modrinth seulement si la variable MODRINTH_PROJECT_ID du depot est definie.
+# Une release publiee declenche le build et la publication ; le lancement manuel ne fait que le build.
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,9 +15,12 @@ jobs:
     env:
       ADDON: ${{ github.event.repository.name }}
       GH_TOKEN: ${{ github.token }}
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -29,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
-          if [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+          if [ "$GITHUB_EVENT_NAME" = release ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
             echo "::error::Tag $GITHUB_REF_NAME different de mod_version $version"; exit 1
           fi
           awk -v v="## $version" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md | sed '/./,$!d' > release-notes.md
@@ -40,20 +43,24 @@ jobs:
       - name: Build
         run: bash ./gradlew build
 
-      - name: GitHub Release
-        run: |
-          set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then echo "Release $GITHUB_REF_NAME existe deja, ignoree."; exit 0; fi
-          pre=(); [ "$TYPE" = release ] || pre=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" "$FILE" --title "$VERSION" --notes-file release-notes.md "${pre[@]}"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ADDON }}-${{ env.VERSION }}
+          path: ${{ env.FILE }}
+          if-no-files-found: error
+
+      - name: Attach file to GitHub Release
+        if: github.event_name == 'release'
+        run: gh release upload "$GITHUB_REF_NAME" "$FILE" --clobber
 
       - name: Modrinth
-        if: vars.MODRINTH_PROJECT_ID != ''
+        if: github.event_name == 'release' && env.MODRINTH_PROJECT_ID != ''
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
         run: |
           set -euo pipefail
+          [ -n "$MODRINTH_TOKEN" ] || { echo "::error::MODRINTH_TOKEN manquant"; exit 1; }
           api=https://api.modrinth.com/v2
           existing=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID/version" \
             | jq --arg v "$VERSION" '[.[] | select(.version_number == $v)] | length')
