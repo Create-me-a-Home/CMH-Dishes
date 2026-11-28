@@ -26,7 +26,7 @@ python gen_dishes.py --mods <folder with the food mod jars> [--preview <dir>]
 python test_gen_dishes.py
 ```
 
-`tools/ingame_check.py` places every dish in a test world of the modpack and takes a screenshot. It uses the modpack's test tools: set `CMH_PACK_DIR` to the `CreateMeAHome` folder of the [pack repository](https://github.com/peyrlac/cmh-modpack), or keep its `CMH Modpack` checkout next to the folder that holds this repository.
+`tools/ingame_check.py` places every dish in a test world of the modpack and takes a screenshot. It uses the modpack's test tools: set `CMH_PACK_DIR` to the `CreateMeAHome` folder of the [pack repository](https://github.com/Create-me-a-Home/cmh-modpack), or keep its `CMH Modpack` checkout next to the folder that holds this repository.
 
 ## License
 
