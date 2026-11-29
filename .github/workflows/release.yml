@@ -13,7 +13,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      ADDON: ${{ github.event.repository.name }}
+      ADDON: cmh-dishes
       GH_TOKEN: ${{ github.token }}
       MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
     steps:
