@@ -40,7 +40,13 @@ python test_gen_dishes.py
 
 ## AI notice
 
-AI assistants help with the automation of this project: build, release, test and maintenance scripts, and the checks run before each release. They work under Peyrlac's direction: Peyrlac decides what is made, tests it and validates every change before it is released. The design and the artistic direction are Peyrlac's. No image-generation AI is used: the dish textures are painted by `gen_dishes.py` from the colours of the item icons.
+Across Create Me a Home, AI assistants were first used only for automation: the build, release and test scripts, and the checks run before each release. Their role has since grown to speed up development.
+
+This project is written with AI coding assistants, mainly Claude (Anthropic): the Java code, the build, release and test scripts, and the text of this README and of the Modrinth page.
+
+It stays human-curated: Peyrlac decides what is made and how it looks, tests every change in game and validates it before release. The design and the artistic direction are Peyrlac's.
+
+No image-generation AI is used: the dish textures are painted by `gen_dishes.py`, a script written with the assistant, from the colours of each dish's item icon.
 
 ## License
 

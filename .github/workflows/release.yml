@@ -65,11 +65,31 @@ jobs:
           existing=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID/version" \
             | jq --arg v "$VERSION" '[.[] | select(.version_number == $v)] | length')
           if [ "$existing" != "0" ]; then echo "Modrinth: $VERSION existe deja, ignore."; exit 0; fi
-          # P7dR8mSH = Fabric API
+          # Dependances de la version sur Modrinth (required, optional, incompatible, embedded) :
+          # P7dR8mSH = Fabric API, YhmgMVyu = The Aether, k23mNPhZ = Aquamirae, KZAmykow = Clutter, Xbc0uyRg = Create, 2uEhdGKt = Ender's Delight, 7vxePowz = Farmer's Delight, bkz5C0dQ = Hexalia, oNB5jhlA = Bakery, b7NV2plI = Brewery, qwbArkQk = Candlelight, HJetCzWo = Farm & Charm, ra7o6Sl7 = Meadow, 18s8zHvJ = Nature's Delight, Vv0RM7WN = Nether's Delight, DGiq4ZSW = Ocean's Delight, NTi7d3Xc = Oh The Biomes We've Gone, rex9wwpz = Spawn
           data=$(jq -n --arg p "$MODRINTH_PROJECT_ID" --arg v "$VERSION" --arg t "$TYPE" --rawfile c release-notes.md '{
             project_id: $p, name: $v, version_number: $v, changelog: $c,
             game_versions: ["1.20.1"], loaders: ["fabric"], version_type: $t, featured: true,
-            dependencies: [{project_id: "P7dR8mSH", dependency_type: "required"}],
+            dependencies: [
+              {project_id: "P7dR8mSH", dependency_type: "required"},
+              {project_id: "YhmgMVyu", dependency_type: "optional"},
+              {project_id: "k23mNPhZ", dependency_type: "optional"},
+              {project_id: "KZAmykow", dependency_type: "optional"},
+              {project_id: "Xbc0uyRg", dependency_type: "optional"},
+              {project_id: "2uEhdGKt", dependency_type: "optional"},
+              {project_id: "7vxePowz", dependency_type: "optional"},
+              {project_id: "bkz5C0dQ", dependency_type: "optional"},
+              {project_id: "oNB5jhlA", dependency_type: "optional"},
+              {project_id: "b7NV2plI", dependency_type: "optional"},
+              {project_id: "qwbArkQk", dependency_type: "optional"},
+              {project_id: "HJetCzWo", dependency_type: "optional"},
+              {project_id: "ra7o6Sl7", dependency_type: "optional"},
+              {project_id: "18s8zHvJ", dependency_type: "optional"},
+              {project_id: "Vv0RM7WN", dependency_type: "optional"},
+              {project_id: "DGiq4ZSW", dependency_type: "optional"},
+              {project_id: "NTi7d3Xc", dependency_type: "optional"},
+              {project_id: "rex9wwpz", dependency_type: "optional"}
+            ],
             file_parts: ["file"], primary_file: "file"}')
           curl -fsS -X POST "$api/version" -H "Authorization: $MODRINTH_TOKEN" \
             -F "data=$data;type=application/json" -F "file=@$FILE;type=application/java-archive" \
