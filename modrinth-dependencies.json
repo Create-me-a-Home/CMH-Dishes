@@ -1,0 +1,22 @@
+{
+  "dependencies": [
+    {"name": "Fabric API", "project_id": "P7dR8mSH", "version_id": null, "dependency_type": "required"},
+    {"name": "The Aether", "project_id": "YhmgMVyu", "version_id": null, "dependency_type": "optional"},
+    {"name": "Aquamirae", "project_id": "k23mNPhZ", "version_id": null, "dependency_type": "optional"},
+    {"name": "Clutter", "project_id": "KZAmykow", "version_id": null, "dependency_type": "optional"},
+    {"name": "Create Fabric", "project_id": "Xbc0uyRg", "version_id": null, "dependency_type": "optional"},
+    {"name": "Ender's Delight", "project_id": "2uEhdGKt", "version_id": null, "dependency_type": "optional"},
+    {"name": "Farmer's Delight Refabricated", "project_id": "7vxePowz", "version_id": null, "dependency_type": "optional"},
+    {"name": "Hexalia", "project_id": "bkz5C0dQ", "version_id": null, "dependency_type": "optional"},
+    {"name": "[Let's Do] Bakery", "project_id": "oNB5jhlA", "version_id": null, "dependency_type": "optional"},
+    {"name": "[Let's Do] Brewery", "project_id": "b7NV2plI", "version_id": null, "dependency_type": "optional"},
+    {"name": "[Let's Do] Candlelight", "project_id": "qwbArkQk", "version_id": null, "dependency_type": "optional"},
+    {"name": "[Let's Do] Farm & Charm", "project_id": "HJetCzWo", "version_id": null, "dependency_type": "optional"},
+    {"name": "[Let's Do] Meadow", "project_id": "ra7o6Sl7", "version_id": null, "dependency_type": "optional"},
+    {"name": "Nature's Delight", "project_id": "18s8zHvJ", "version_id": null, "dependency_type": "optional"},
+    {"name": "Nether's Delight", "project_id": "Vv0RM7WN", "version_id": null, "dependency_type": "optional"},
+    {"name": "Ocean's Delight", "project_id": "DGiq4ZSW", "version_id": null, "dependency_type": "optional"},
+    {"name": "Oh The Biomes We've Gone", "project_id": "NTi7d3Xc", "version_id": null, "dependency_type": "optional"},
+    {"name": "Spawn", "project_id": "rex9wwpz", "version_id": null, "dependency_type": "optional"}
+  ]
+}
