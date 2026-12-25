@@ -39,6 +39,11 @@ jobs:
           [ -n "$(tr -d '[:space:]' < release-notes.md)" ] || { echo "::error::Section ## $version absente ou vide dans CHANGELOG.md"; exit 1; }
           case "$version" in *alpha*) type=alpha ;; *beta*|*rc*) type=beta ;; *) type=release ;; esac
           { echo "VERSION=$version"; echo "TYPE=$type"; echo "FILE=build/libs/$ADDON-$version.jar"; } >> "$GITHUB_ENV"
+          # Dependances Modrinth : modrinth-dependencies.json, verifie des le debut pour ne rien envoyer s'il est faux.
+          jq -e '(.dependencies | type == "array") and all(.dependencies[]; type == "object"
+            and ((.project_id | type == "string" and length > 0) or (.version_id | type == "string" and length > 0))
+            and (.dependency_type | IN("required", "optional", "incompatible", "embedded")))' modrinth-dependencies.json > /dev/null \
+            || { echo "::error::modrinth-dependencies.json invalide : il faut un tableau dependencies, un project_id ou un version_id par entree, et un dependency_type parmi required, optional, incompatible et embedded"; exit 1; }
 
       - name: Build
         run: bash ./gradlew build
@@ -65,31 +70,11 @@ jobs:
           existing=$(curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID/version" \
             | jq --arg v "$VERSION" '[.[] | select(.version_number == $v)] | length')
           if [ "$existing" != "0" ]; then echo "Modrinth: $VERSION existe deja, ignore."; exit 0; fi
-          # Dependances de la version sur Modrinth (required, optional, incompatible, embedded) :
-          # P7dR8mSH = Fabric API, YhmgMVyu = The Aether, k23mNPhZ = Aquamirae, KZAmykow = Clutter, Xbc0uyRg = Create, 2uEhdGKt = Ender's Delight, 7vxePowz = Farmer's Delight, bkz5C0dQ = Hexalia, oNB5jhlA = Bakery, b7NV2plI = Brewery, qwbArkQk = Candlelight, HJetCzWo = Farm & Charm, ra7o6Sl7 = Meadow, 18s8zHvJ = Nature's Delight, Vv0RM7WN = Nether's Delight, DGiq4ZSW = Ocean's Delight, NTi7d3Xc = Oh The Biomes We've Gone, rex9wwpz = Spawn
-          data=$(jq -n --arg p "$MODRINTH_PROJECT_ID" --arg v "$VERSION" --arg t "$TYPE" --rawfile c release-notes.md '{
+          # Dependances de la version : modrinth-dependencies.json (name n'est pas envoye, version_id null est omis).
+          data=$(jq -n --arg p "$MODRINTH_PROJECT_ID" --arg v "$VERSION" --arg t "$TYPE" --rawfile c release-notes.md --slurpfile d modrinth-dependencies.json '{
             project_id: $p, name: $v, version_number: $v, changelog: $c,
             game_versions: ["1.20.1"], loaders: ["fabric"], version_type: $t, featured: true,
-            dependencies: [
-              {project_id: "P7dR8mSH", dependency_type: "required"},
-              {project_id: "YhmgMVyu", dependency_type: "optional"},
-              {project_id: "k23mNPhZ", dependency_type: "optional"},
-              {project_id: "KZAmykow", dependency_type: "optional"},
-              {project_id: "Xbc0uyRg", dependency_type: "optional"},
-              {project_id: "2uEhdGKt", dependency_type: "optional"},
-              {project_id: "7vxePowz", dependency_type: "optional"},
-              {project_id: "bkz5C0dQ", dependency_type: "optional"},
-              {project_id: "oNB5jhlA", dependency_type: "optional"},
-              {project_id: "b7NV2plI", dependency_type: "optional"},
-              {project_id: "qwbArkQk", dependency_type: "optional"},
-              {project_id: "HJetCzWo", dependency_type: "optional"},
-              {project_id: "ra7o6Sl7", dependency_type: "optional"},
-              {project_id: "18s8zHvJ", dependency_type: "optional"},
-              {project_id: "Vv0RM7WN", dependency_type: "optional"},
-              {project_id: "DGiq4ZSW", dependency_type: "optional"},
-              {project_id: "NTi7d3Xc", dependency_type: "optional"},
-              {project_id: "rex9wwpz", dependency_type: "optional"}
-            ],
+            dependencies: [$d[0].dependencies[] | {project_id, version_id, file_name, dependency_type} | with_entries(select(.value != null))],
             file_parts: ["file"], primary_file: "file"}')
           # Pas -F "data=$data" : curl coupe une valeur de formulaire au premier ";", que le changelog peut contenir.
           printf '%s' "$data" > data.json
