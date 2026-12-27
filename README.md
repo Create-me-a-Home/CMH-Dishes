@@ -1,4 +1,4 @@
-# CMH Served Dishes
+# ![CMH Served Dishes](docs/images/title.png)
 
 A Fabric mod for Minecraft 1.20.1 that lets you serve the finished dishes of food mods: place a dish on a table as a 3D block, and eat it portion by portion. Small items such as cookies and slices stack up to four on one block.
 
