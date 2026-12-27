@@ -13,7 +13,7 @@ Selected dishes are supported from:
 - Farmer's Delight, Nature's Delight, Nether's Delight, Ocean's Delight, and Ender's Delight
 - Aquamirae, The Aether, Clutter, Create, Hexalia, Oh The Biomes We've Gone, and Spawn
 
-Only the items listed in `dishes.json` can be served; not every food item from these mods is included.
+Only the items listed in `dishes.json` can be served; not every food item from these mods is included. To add one, see [Adding a dish](docs/adding-a-dish.md).
 
 ## Building
 
