@@ -1,6 +1,7 @@
 package dev.cmh.dishes;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
@@ -32,13 +33,18 @@ public class CmhDishes implements ModInitializer {
 
     private static DishCatalog catalog;
 
-    // Lazy: first call happens after every mod has registered its items.
+    // Lazy: first call happens after every mod has registered its items. A dish that a loaded mod places itself
+    // ("replaced_by" in dishes.json) is dropped, so this mod neither places nor draws it.
     public static synchronized DishCatalog catalog() {
         if (catalog == null) {
             DishCatalog all = DishCatalog.load();
             all.ids().stream().filter(i -> !Registries.ITEM.containsId(i))
                 .forEach(i -> LOG.warn("[cmh_dishes] unknown dish item {}", i));
-            catalog = all.onlyRegistered(Registries.ITEM::containsId);
+            DishCatalog registered = all.onlyRegistered(Registries.ITEM::containsId);
+            FabricLoader loader = FabricLoader.getInstance();
+            registered.ids().stream().filter(i -> registered.replacedBy(i).stream().anyMatch(loader::isModLoaded))
+                .forEach(i -> LOG.info("[cmh_dishes] dish {} left to {}", i, registered.replacedBy(i)));
+            catalog = registered.withoutReplaced(loader::isModLoaded);
         }
         return catalog;
     }

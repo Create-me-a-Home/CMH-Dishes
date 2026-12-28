@@ -3,6 +3,7 @@ package dev.cmh.dishes;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.StringReader;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.Test;
@@ -22,4 +23,18 @@ class DishCatalogTest {
         assertEquals(Set.of(new Identifier("a", "b")), c.ids());
     }
     @Test void nonListedItemHasNoShape() { assertTrue(DishCatalog.load().shapeOf(new Identifier("minecraft", "stone")).isEmpty()); }
+    @Test void objectEntryKeepsShapeAndReplacingMods() {
+        var c = DishCatalog.parse(new StringReader("{\"a:b\":{\"shape\":\"cup\",\"replaced_by\":[\"m1\",\"m2\"]},\"c:d\":\"cookies\"}"));
+        assertEquals(Shape.CUP, c.shapeOf(new Identifier("a", "b")).orElseThrow());
+        assertEquals(List.of("m1", "m2"), c.replacedBy(new Identifier("a", "b")));
+        assertEquals(List.of(), c.replacedBy(new Identifier("c", "d")));
+    }
+    @Test void dishIsDroppedWhenAReplacingModIsLoaded() {
+        var c = DishCatalog.parse(new StringReader("{\"a:b\":{\"shape\":\"cup\",\"replaced_by\":[\"m1\",\"m2\"]},\"c:d\":\"cup\"}"));
+        assertEquals(Set.of(new Identifier("c", "d")), c.onlyRegistered(id -> true).withoutReplaced("m2"::equals).ids());
+        assertEquals(2, c.withoutReplaced(mod -> false).ids().size());
+    }
+    @Test void objectEntryWithoutShapeIsRejected() {
+        assertThrows(IllegalArgumentException.class, () -> DishCatalog.parse(new StringReader("{\"a:b\":{\"replaced_by\":[\"m\"]}}")));
+    }
 }

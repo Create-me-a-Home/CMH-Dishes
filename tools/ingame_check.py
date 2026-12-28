@@ -30,7 +30,8 @@ except OSError:
 for mods in (P / 'mods', SERVER_MODS):
     shutil.copy(jar, mods / jar.name)
 
-dishes = json.loads((ADDON / 'src/main/resources/cmh_dishes/dishes.json').read_text(encoding='utf-8'))
+dishes = {k: v if isinstance(v, str) else v['shape']  # an entry is a shape, or an object with "shape"
+          for k, v in json.loads((ADDON / 'src/main/resources/cmh_dishes/dishes.json').read_text(encoding='utf-8')).items()}
 probe = P / 'kubejs/client_scripts/zz_cmh_dishes_probe.js'
 shutil.copy(Path(__file__).parent / 'zz_cmh_dishes_probe.js', probe)
 klog = P / 'logs/kubejs/client.log'; klog.unlink(missing_ok=True)
