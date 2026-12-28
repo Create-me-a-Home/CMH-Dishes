@@ -6,6 +6,8 @@ import dev.cmh.dishes.DishRenderData;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import java.util.Locale;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.model.BakedModel;
@@ -17,6 +19,9 @@ public class CmhDishesClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         // The models' "render_type" key is Forge-only; Fabric takes the layer from the block.
         BlockRenderLayerMap.INSTANCE.putBlock(CmhDishes.DISH, RenderLayer.getCutout());
+        for (DishParticle.Kind k : DishParticle.Kind.values())
+            ParticleFactoryRegistry.getInstance().register(CmhDishes.PARTICLE_TYPES.get(k.name().toLowerCase(Locale.ROOT)),
+                sprites -> (type, world, x, y, z, outX, vy, outZ) -> new DishParticle(world, x, y, z, outX, outZ, sprites, k));
         ModelLoadingPlugin.register(ctx -> {
             DishCatalog catalog = CmhDishes.catalog();
             for (Identifier item : catalog.ids())

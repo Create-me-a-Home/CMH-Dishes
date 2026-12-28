@@ -3,8 +3,11 @@ package dev.cmh.dishes;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import java.util.Map;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -19,6 +22,13 @@ public class CmhDishes implements ModInitializer {
     public static final BlockEntityType<DishBlockEntity> DISH_ENTITY = Registry.register(
         Registries.BLOCK_ENTITY_TYPE, new Identifier(ID, "dish"),
         FabricBlockEntityTypeBuilder.create(DishBlockEntity::new, DISH).build());
+    /** The particles named in effects.json (DishEffects.PARTICLES), by name. */
+    public static final Map<String, DefaultParticleType> PARTICLE_TYPES = Map.of(
+        "steam", particle("steam"), "cold_mist", particle("cold_mist"), "spark", particle("spark"));
+
+    private static DefaultParticleType particle(String name) {
+        return Registry.register(Registries.PARTICLE_TYPE, new Identifier(ID, name), FabricParticleTypes.simple());
+    }
 
     private static DishCatalog catalog;
 

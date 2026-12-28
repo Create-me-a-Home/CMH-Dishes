@@ -20,6 +20,8 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.World;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.util.math.random.Random;
+import java.util.List;
 
 public class DishBlock extends BlockWithEntity {
     private static final VoxelShape FALLBACK = Block.createCuboidShape(1, 0, 1, 15, 2, 15);
@@ -64,6 +66,21 @@ public class DishBlock extends BlockWithEntity {
         if (!player.isSneaking()) return DishInteractions.eat(world, pos, player);
         return player.getMainHandStack().isEmpty() && hand == Hand.MAIN_HAND
             ? DishInteractions.pickUp(world, pos, player) : ActionResult.PASS;
+    }
+
+    // Client only: steam, cold mist and sparks, now and then, from the sources the dish's model lists (effects.json).
+    @Override public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        if (!(world.getBlockEntity(pos) instanceof DishBlockEntity be) || be.getStack().isEmpty()) return;
+        List<DishEffects.Source> sources = DishEffects.bundled().of(Registries.ITEM.getId(be.getStack().getItem()), be.portions());
+        if (sources.isEmpty()) return;
+        Direction facing = state.get(Properties.HORIZONTAL_FACING);
+        for (String particle : DishEffects.PARTICLES) {
+            List<DishEffects.Source> of = sources.stream().filter(s -> s.particle().equals(particle)).toList();
+            if (of.isEmpty() || random.nextInt(DishEffects.chance(particle)) != 0) continue;
+            double[] p = DishEffects.point(of.get(random.nextInt(of.size())), random.nextFloat(), random.nextFloat(), facing);
+            double dx = p[0] - 0.5, dz = p[2] - 0.5, d = Math.max(1e-3, Math.hypot(dx, dz));     // outward: where the mist spreads
+            world.addParticle(CmhDishes.PARTICLE_TYPES.get(particle), pos.getX() + p[0], pos.getY() + p[1], pos.getZ() + p[2], dx / d, 0, dz / d);
+        }
     }
 
     // Every removal path (support lost, piston, break) returns all portions.
