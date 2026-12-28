@@ -1,0 +1,476 @@
+{
+ "candlelight:mushroom_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "candlelight:tomato_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:barley_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:onion_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:potato_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:simple_tomato_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:nettle_tea_cup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.75,
+     4.5,
+     6.75
+    ],
+    "to": [
+     9.25,
+     4.5,
+     9.25
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:ribwort_tea_cup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.75,
+     4.5,
+     6.75
+    ],
+    "to": [
+     9.25,
+     4.5,
+     9.25
+    ]
+   }
+  ]
+ ],
+ "farm_and_charm:strawberry_tea_cup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.75,
+     4.5,
+     6.75
+    ],
+    "to": [
+     9.25,
+     4.5,
+     9.25
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:grilled_strider": [
+  [
+   {
+    "particle": "spark",
+    "from": [
+     3,
+     1.35,
+     10.5
+    ],
+    "to": [
+     3.5,
+     1.35,
+     11.0
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     12.5,
+     1.35,
+     4.5
+    ],
+    "to": [
+     13.0,
+     1.35,
+     5.0
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     9,
+     1.35,
+     10.75
+    ],
+    "to": [
+     9.5,
+     1.35,
+     11.25
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:plate_of_stuffed_hoglin_ham": [
+  [
+   {
+    "particle": "spark",
+    "from": [
+     3,
+     1.35,
+     5
+    ],
+    "to": [
+     3.5,
+     1.35,
+     5.5
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     12.5,
+     1.35,
+     10.75
+    ],
+    "to": [
+     13.0,
+     1.35,
+     11.25
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:plate_of_stuffed_hoglin_roast": [
+  [
+   {
+    "particle": "spark",
+    "from": [
+     12.5,
+     1.35,
+     5
+    ],
+    "to": [
+     13.0,
+     1.35,
+     5.5
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     3.5,
+     1.35,
+     10.5
+    ],
+    "to": [
+     4.0,
+     1.35,
+     11.0
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:plate_of_stuffed_hoglin_snout": [
+  [
+   {
+    "particle": "spark",
+    "from": [
+     3,
+     1.35,
+     10.5
+    ],
+    "to": [
+     3.5,
+     1.35,
+     11.0
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     12.5,
+     1.35,
+     4.5
+    ],
+    "to": [
+     13.0,
+     1.35,
+     5.0
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:nether_skewer": [
+  [
+   {
+    "particle": "spark",
+    "from": [
+     3.5,
+     1.35,
+     10.5
+    ],
+    "to": [
+     4.0,
+     1.35,
+     11.0
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     12,
+     1.35,
+     5
+    ],
+    "to": [
+     12.5,
+     1.35,
+     5.5
+    ]
+   },
+   {
+    "particle": "spark",
+    "from": [
+     5,
+     1.35,
+     4.75
+    ],
+    "to": [
+     5.5,
+     1.35,
+     5.25
+    ]
+   }
+  ]
+ ],
+ "nethersdelight:strider_moss_stew": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "aquamirae:sea_stew": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     4.5,
+     3.25,
+     5
+    ],
+    "to": [
+     7,
+     3.25,
+     11
+    ]
+   }
+  ]
+ ],
+ "biomeswevegone:allium_oddion_soup": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "biomeswevegone:white_puffball_stew": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "hexalia:chillberry_pie": [
+  [
+   {
+    "particle": "cold_mist",
+    "from": [
+     3,
+     3.5,
+     3
+    ],
+    "to": [
+     8,
+     3.5,
+     8
+    ]
+   },
+   {
+    "particle": "cold_mist",
+    "from": [
+     8,
+     3.5,
+     3
+    ],
+    "to": [
+     13,
+     3.5,
+     8
+    ]
+   },
+   {
+    "particle": "cold_mist",
+    "from": [
+     8,
+     3.5,
+     8
+    ],
+    "to": [
+     13,
+     3.5,
+     13
+    ]
+   }
+  ]
+ ],
+ "hexalia:mandrake_stew": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.0,
+     3.25,
+     6.0
+    ],
+    "to": [
+     10.0,
+     3.25,
+     10.0
+    ]
+   }
+  ]
+ ],
+ "create:builders_tea": [
+  [
+   {
+    "particle": "steam",
+    "from": [
+     6.75,
+     4.5,
+     6.75
+    ],
+    "to": [
+     9.25,
+     4.5,
+     9.25
+    ]
+   }
+  ]
+ ]
+}

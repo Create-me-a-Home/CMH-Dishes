@@ -8,7 +8,7 @@ import net.minecraft.util.Identifier;
 import org.junit.jupiter.api.Test;
 
 class DishCatalogTest {
-    @Test void bundledListHas116Dishes() { assertEquals(116, DishCatalog.load().ids().size()); }
+    @Test void bundledListHas114Dishes() { assertEquals(114, DishCatalog.load().ids().size()); }
     @Test void stackableShapesAllowFourPortions() {
         var c = DishCatalog.load();
         assertEquals(4, c.maxPortions(new Identifier("bakery", "strawberry_cupcake")));

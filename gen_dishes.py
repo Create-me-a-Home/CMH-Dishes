@@ -1,15 +1,21 @@
 """Generates the placed-dish block models and their 16x16 textures (CMH Served Dishes).
 
-For each entry of src/main/resources/cmh_dishes/dishes.json ({"<ns>:<item>": "<shape>"}) the item icon is read from
-the mod jars (never copied: only its colours are sampled), a 16x16 sheet is painted in fixed zones for the shape, and
-the model (plus _2.._4 for stackable shapes) is written. A model containing "cmh_hand_made": true is never rewritten.
+For each entry of src/main/resources/cmh_dishes/dishes.json ({"<ns>:<item>": "<shape>"}, or {"<ns>:<item>": {"shape":
+"<shape>", "replaced_by": ["<mod id>", ...]}}) the item icon is read from the mod jars (never copied: only its colours
+are sampled), and the model (plus _2.._4 for stackable shapes) is written. A dish with a recipe in dishgen/ gets its
+own model and texture sheets from that recipe (an animated sheet is a strip of 16x16 frames with its .mcmeta); any other
+dish gets its shape's generic model and a 16x16 sheet painted in fixed zones. A model containing "cmh_hand_made": true is
+never rewritten. effects.json lists where each model's particles come from, and the particle sprites are painted too.
 Needs Pillow.
-Usage: python gen_dishes.py --mods <profile mods folder> [--preview <dir>]
+Usage: python gen_dishes.py --mods <profile mods folder> [--exclude <jar glob>]... [--preview <dir>]
 """
-import argparse, colorsys, io, json, random, zipfile
+import argparse, colorsys, fnmatch, io, json, random, re, sys, zipfile
 from collections import Counter
 from pathlib import Path
 from PIL import Image
+sys.path.insert(0, str(Path(__file__).parent))  # dishgen/ sits beside this script, also under python -I
+import dishgen
+from dishgen import effects, engine, parts
 
 ROOT = Path(__file__).parent
 OUT = ROOT / 'src/main/resources/assets/cmh_dishes'
@@ -20,6 +26,11 @@ STACKABLE = {'cookies', 'cupcake', 'sweets', 'cake_slice', 'pie_slice', 'sandwic
 WOOD, BONE, HERB = (150, 108, 62, 255), (232, 222, 196, 255), (88, 142, 52, 255)
 
 def max_portions(shape): return 4 if shape in STACKABLE else 1
+
+def load_dishes(path=DISHES):
+    """{item: shape} from dishes.json; an entry is a shape name or an object with "shape" (and "replaced_by", read by the mod)."""
+    raw = json.loads(Path(path).read_text(encoding='utf-8'))
+    return {item: v if isinstance(v, str) else v['shape'] for item, v in raw.items()}
 
 def model_id(item, portions):
     ns, name = item.split(':')
@@ -419,9 +430,14 @@ def shared_textures(tex_dir, rnd):
 
 # ---------------------------------------------------------------- generation
 
-def index_jars(mods):
+NEVER_OPEN = ('*ember*', '*streams*', '*interactivefoliage*', '*interactive-foliage*', '*interactive_foliage*')  # jars never opened, on top of --exclude
+
+def index_jars(mods, exclude=()):
+    """Item textures and models of every jar in mods, except the jars whose file name matches NEVER_OPEN or an exclude
+    glob: those are never opened."""
     idx = {}
     for jar in sorted(Path(mods).glob('*.jar')):
+        if any(fnmatch.fnmatchcase(jar.name.lower(), pat.lower()) for pat in (*NEVER_OPEN, *exclude)): continue   # any case, any OS
         try:
             for n in zipfile.ZipFile(jar).namelist():
                 if n.startswith('assets/') and ('/textures/item/' in n or '/models/item/' in n): idx.setdefault(n, jar)
@@ -455,16 +471,84 @@ def model_json(shape, n, tex):
     textures['particle'] = tex
     return {'parent': 'block/block', 'render_type': 'cutout', 'textures': textures, 'elements': els}
 
-def generate(mods, dishes, out_dir=OUT):
-    """Writes shared textures, then per dish its texture and models. Returns the dishes skipped (no icon found)."""
+def hand_made_textures(out_dir, ns, name):
+    """The texture files that the dish's hand-made models use."""
+    keep = set()
+    for n in range(1, 5):
+        path = out_dir / f'models/block/dish/{ns}/{name}{"_%d" % n if n > 1 else ""}.json'
+        if is_hand_made(path):
+            for t in json.loads(path.read_text(encoding='utf-8')).get('textures', {}).values():
+                if t.startswith('cmh_dishes:'): keep.add(out_dir / f'textures/{t.split(":", 1)[1]}.png')
+    return keep
+
+def write_recipe(item, shape, out_dir):
+    """A dish from dishgen: each model has its own texture sheets, textures/block/dish/<ns>/<model name>_<i>.png. Old
+    files are deleted, except those a hand-made model uses."""
+    ns, name = item.split(':')
+    tex_dir = out_dir / f'textures/block/dish/{ns}'
+    keep = hand_made_textures(out_dir, ns, name)
+    if not is_hand_made(out_dir / f'models/block/dish/{ns}/{name}.json') and tex_dir / f'{name}.png' not in keep:
+        (tex_dir / f'{name}.png').unlink(missing_ok=True)  # the generic texture of an earlier version
+    for n in range(1, 5):
+        base = name + (f'_{n}' if n > 1 else '')
+        path = out_dir / f'models/block/dish/{ns}/{base}.json'
+        if is_hand_made(path): continue
+        if tex_dir.is_dir():
+            for old in tex_dir.iterdir():
+                if re.fullmatch(re.escape(base) + r'_\d+\.png(\.mcmeta)?', old.name) and old.with_suffix('.png') not in keep: old.unlink()
+        if n > max_portions(shape):
+            path.unlink(missing_ok=True); continue
+        els = dishgen.RECIPES[item](n)
+        sheets, faces = engine.build(els)
+        tex_dir.mkdir(parents=True, exist_ok=True)
+        for i, sheet in enumerate(sheets): save_sheet(sheet, tex_dir / f'{base}_{i}.png')
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(engine.model_json(els, faces, f'cmh_dishes:block/dish/{ns}/{base}'), indent=1) + '\n', encoding='utf-8', newline='\n')
+
+def save_sheet(sheet, path):
+    """A static sheet, or an animated one: its frames stacked top to bottom, and the .mcmeta that animates them."""
+    if not isinstance(sheet, dict):
+        sheet.save(path); return
+    strip = Image.new('RGBA', (16, 16 * len(sheet['frames'])))
+    for k, f in enumerate(sheet['frames']): strip.paste(f, (0, 16 * k))
+    strip.save(path)
+    meta = {'animation': {'frametime': sheet['frametime'], 'interpolate': sheet['interpolate']}}
+    Path(f'{path}.mcmeta').write_text(json.dumps(meta) + '\n', encoding='utf-8', newline='\n')
+
+def particle_sources(dishes, out_dir=OUT):
+    """{item: [[source, ...] per portion count]} for the dishes whose recipe emits particles; a hand-made model has none.
+    A source is {"particle", "from", "to"}: an area on top of an element, in model pixels, the dish facing south."""
+    out = {}
+    for item, shape in dishes.items():
+        if item not in dishgen.RECIPES: continue
+        ns, name = item.split(':')
+        per_count = [[] if is_hand_made(out_dir / f'models/block/dish/{ns}/{name}{"_%d" % n if n > 1 else ""}.json') else
+                     [{'particle': k, 'from': [x0, e['to'][1], z0], 'to': [x1, e['to'][1], z1]}
+                      for e in dishgen.RECIPES[item](n) if 'emit' in e for k, (x0, z0, x1, z1) in [e['emit']]]
+                     for n in range(1, max_portions(shape) + 1)]
+        if any(per_count): out[item] = per_count
+    return out
+
+def write_particles(out_dir):
+    """The particle sprites (textures/particle/) and the particle definitions that name them (particles/)."""
+    (out_dir / 'textures/particle').mkdir(parents=True, exist_ok=True); (out_dir / 'particles').mkdir(parents=True, exist_ok=True)
+    for name, im in effects.particle_sprites().items(): im.save(out_dir / f'textures/particle/{name}.png')
+    for name, sprites in effects.PARTICLES.items():
+        (out_dir / f'particles/{name}.json').write_text(json.dumps({'textures': [f'cmh_dishes:{t}' for t in sprites]}) + '\n', encoding='utf-8', newline='\n')
+
+def generate(mods, dishes, out_dir=OUT, exclude=()):
+    """Writes shared textures, then per dish its textures and models. Returns the dishes skipped (no icon found)."""
     out_dir = Path(out_dir)
     shared_textures(out_dir / 'textures/block', random.Random('cmh_dishes'))
-    idx = index_jars(mods)
+    idx = index_jars(mods, exclude)
+    parts.configure(lambda item: find_icon(idx, item), dishes)
     skipped = []
     for item, shape in dishes.items():
         icon = find_icon(idx, item)
         if icon is None:
             skipped.append(item); continue
+        if item in dishgen.RECIPES:
+            write_recipe(item, shape, out_dir); continue
         ns, name = item.split(':')
         # The 1-portion model owns the texture: hand-made model -> its texture is hand-painted too, never repainted.
         if not is_hand_made(out_dir / f'models/block/dish/{ns}/{name}.json'):
@@ -478,7 +562,9 @@ def generate(mods, dishes, out_dir=OUT):
             if n > max_portions(shape):
                 path.unlink(missing_ok=True); continue  # stale variant from a previous stackable shape
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(model_json(shape, n, model_id(item, 1)), indent=1) + '\n', encoding='utf-8')
+            path.write_text(json.dumps(model_json(shape, n, model_id(item, 1)), indent=1) + '\n', encoding='utf-8', newline='\n')
+    (out_dir / 'effects.json').write_text(json.dumps(particle_sources(dishes, out_dir), indent=1) + '\n', encoding='utf-8', newline='\n')
+    write_particles(out_dir)
     return skipped
 
 # ---------------------------------------------------------------- preview (orthographic three-quarter view, painter's algorithm)
@@ -523,17 +609,22 @@ def render(model, textures, scale=12, yaw=-35, pitch=32):
         dr.polygon([(x + img.width / 2, y + img.height * 0.68) for x, y in pts], fill=col)
     return img
 
+def dish_texture(out_dir, item):
+    """The dish's own texture (the first sheet for a dish from dishgen), or None."""
+    ns, name = item.split(':'); d = out_dir / f'textures/block/dish/{ns}'
+    return next((p for p in (d / f'{name}.png', d / f'{name}_0.png') if p.exists()), None)
+
 def preview(dishes, out_dir, preview_dir):
     from PIL import ImageDraw
     preview_dir = Path(preview_dir); preview_dir.mkdir(parents=True, exist_ok=True)
     shared = {k: Image.open(out_dir / f'textures/block/{v}.png').convert('RGBA') for k, v in
               (('plate', 'plate_top'), ('plate_side', 'plate_side'), ('bowl', 'bowl'), ('cup', 'cup'))}
-    items = [(i, s) for i, s in dishes.items() if (out_dir / f'textures/block/dish/{i.replace(":", "/")}.png').exists()]
+    items = [(i, s) for i, s in dishes.items() if dish_texture(out_dir, i)]
     cols = 12
     sheet = Image.new('RGBA', (cols * 72, ((len(items) + cols - 1) // cols) * 84), (40, 40, 40, 255))
     d = ImageDraw.Draw(sheet)
     for k, (item, shape) in enumerate(items):
-        t = Image.open(out_dir / f'textures/block/dish/{item.replace(":", "/")}.png').resize((64, 64), Image.NEAREST)
+        t = Image.open(dish_texture(out_dir, item)).resize((64, 64), Image.NEAREST)
         x, y = (k % cols) * 72, (k // cols) * 84
         sheet.paste(t, (x + 4, y + 2), t); d.text((x + 2, y + 68), item.split(':')[1][:11], fill='white')
     sheet.save(preview_dir / 'dishes.png')
@@ -542,8 +633,13 @@ def preview(dishes, out_dir, preview_dir):
         w, h = int(20 * scale), int(16 * scale) + 12
         im = Image.new('RGBA', (cols * w, ((len(entries) + cols - 1) // cols) * h), (30, 30, 30, 255)); dd = ImageDraw.Draw(im)
         for k, (item, shape, n) in enumerate(entries):
-            tex = dict(shared, food=Image.open(out_dir / f'textures/block/dish/{item.replace(":", "/")}.png').convert('RGBA'))
-            im.paste(render({'elements': shape_elements(shape, n)}, tex, scale), ((k % cols) * w, (k // cols) * h))
+            if item in dishgen.RECIPES:
+                els = dishgen.RECIPES[item](n); sheets, faces = engine.build(els)
+                view = engine.render(els, sheets, faces, scale, size=(20, 16))
+            else:
+                tex = dict(shared, food=Image.open(dish_texture(out_dir, item)).convert('RGBA'))
+                view = render({'elements': shape_elements(shape, n)}, tex, scale)
+            im.paste(view, ((k % cols) * w, (k // cols) * h))
             dd.text(((k % cols) * w + 2, (k // cols) * h + h - 12), f'{item.split(":")[1][:22]} x{n}', fill='white')
         im.save(preview_dir / name)
     model_sheet([(i, s, 1) for i, s in items], 'dishes_3d.png')
@@ -554,9 +650,10 @@ def preview(dishes, out_dir, preview_dir):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--mods', required=True)
+    ap.add_argument('--exclude', action='append', default=[], help='skip the mod jars whose file name matches this glob')
     ap.add_argument('--preview')
     args = ap.parse_args()
-    dishes = json.loads(DISHES.read_text(encoding='utf-8'))
-    skipped = generate(args.mods, dishes)
+    dishes = load_dishes()
+    skipped = generate(args.mods, dishes, exclude=args.exclude)
     print(f'{len(dishes) - len(skipped)} dishes generated, {len(skipped)} skipped' + (': ' + ', '.join(skipped) if skipped else ''))
     if args.preview: preview(dishes, OUT, args.preview)

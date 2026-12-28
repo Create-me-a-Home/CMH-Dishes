@@ -16,14 +16,16 @@ public enum Shape {
     }
 
     // Computed on call, not cached: Block.createCuboidShape needs Minecraft classes the unit tests never touch.
-    // Boxes = real extent of the generated models over all portion counts (keep in sync with OUTLINES in test_gen_dishes.py).
+    // Boxes = real extent of the generated models over all portion counts, the same under quarter turns because the
+    // outline does not turn with the dish's facing. test_gen_dishes.py reads them here and checks every model against them.
     public VoxelShape outline() {
         return switch (this) {
-            case BOWL_SOUP -> Block.createCuboidShape(4, 0, 4, 12, 4, 12);
-            case BOWL_CHUNKY -> Block.createCuboidShape(4, 0, 4, 12, 6, 12);
-            case CUP -> Block.createCuboidShape(5, 0, 5, 13, 6, 11);
-            case PLATE_PASTA, SANDWICH, WHOLE_PIE -> Block.createCuboidShape(1, 0, 1, 15, 6, 15);
-            case WHOLE_ROAST, CAKE_SLICE, CUPCAKE, COOKIES -> Block.createCuboidShape(1, 0, 1, 15, 7, 15);
+            case BOWL_SOUP -> Block.createCuboidShape(3, 0, 3, 13, 6, 13);
+            case BOWL_CHUNKY -> Block.createCuboidShape(2.5, 0, 2.5, 13.5, 7, 13.5);
+            case CUP -> Block.createCuboidShape(3, 0, 3, 13, 9, 13);
+            case PLATE_MEAT -> Block.createCuboidShape(1, 0, 1, 15, 6.5, 15);
+            case SANDWICH, WHOLE_PIE -> Block.createCuboidShape(1, 0, 1, 15, 6, 15);
+            case PLATE_PASTA, WHOLE_ROAST, CAKE_SLICE, CUPCAKE, COOKIES -> Block.createCuboidShape(1, 0, 1, 15, 7, 15);
             default -> Block.createCuboidShape(1, 0, 1, 15, 5, 15);
         };
     }
