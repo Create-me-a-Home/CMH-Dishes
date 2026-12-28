@@ -1,9 +1,9 @@
 # ![CMH Served Dishes](docs/images/title.png)
 
-A Fabric mod for Minecraft 1.20.1 that lets you serve the finished dishes of food mods: place a dish on a table as a 3D block, and eat it portion by portion. Small items such as cookies and slices stack up to four on one block.
+A Fabric mod for Minecraft 1.20.1 that lets you serve the finished dishes of food mods: place a dish on a table as a 3D block, and eat it portion by portion. Small items such as cookies and slices stack up to four on one block. Hot soups simmer and steam, and Nether embers glow.
 
 - Requires Fabric Loader 0.15+ and Fabric API. Needed on both the client and the server.
-- The 116 listed dishes are defined in `src/main/resources/cmh_dishes/dishes.json`. Dishes from mods that are not installed are ignored.
+- The 114 listed dishes are defined in `src/main/resources/cmh_dishes/dishes.json`. Dishes from mods that are not installed are ignored.
 
 ## Supported mods
 
@@ -29,10 +29,10 @@ GameTests: `./gradlew runGametest`.
 
 ## Models and textures
 
-`gen_dishes.py` generates the block models and their 16x16 textures from `dishes.json`. It samples the colours of each dish's item icon from the mod jars, without copying the icon. A model that contains `"cmh_hand_made": true` is never overwritten. It needs Python 3 with Pillow:
+`gen_dishes.py` generates the block models and their 16x16 textures from `dishes.json`. It samples the colours of each dish's item icon from the mod jars, without copying the icon. Every listed dish has its own models, built by the recipes in `dishgen/`; a dish added without a recipe gets the generic model of its shape. Hot dishes and a few others also get animated textures and particle sources (`dishgen/effects.py`); the script writes the sources to `effects.json`. A model that contains `"cmh_hand_made": true` is never overwritten. It needs Python 3 with Pillow:
 
 ```
-python gen_dishes.py --mods <folder with the food mod jars> [--preview <dir>]
+python gen_dishes.py --mods <folder with the food mod jars> [--exclude <jar glob>]... [--preview <dir>]
 python test_gen_dishes.py
 ```
 
@@ -46,7 +46,7 @@ This project is written with AI coding assistants, mainly Claude (Anthropic): th
 
 It stays human-curated: Peyrlac decides what is made and how it looks, tests every change in game and validates it before release. The design and the artistic direction are Peyrlac's.
 
-No image-generation AI is used: the dish textures are painted by `gen_dishes.py`, a script written with the assistant, from the colours of each dish's item icon.
+No image-generation AI is used: the dish textures are painted by `gen_dishes.py` and `dishgen/`, scripts written with the assistant, from the colours of each dish's item icon.
 
 ## License
 
