@@ -4,7 +4,7 @@ The mods covered by each project named in the README's "Works well with" section
 
 ## Display Delight Fabric
 
-[Display Delight Fabric](https://modrinth.com/mod/display-delight-fabric). Places foods in 3D. None of its foods is in this mod's dish list.
+**Display Delight Fabric** ([Modrinth](https://modrinth.com/mod/display-delight-fabric), [GitHub](https://github.com/cargocats/DisplayDelight)). Places foods in 3D. None of its foods is in this mod's dish list.
 
 - Farmer's Delight
 - Ocean Delight

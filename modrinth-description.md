@@ -17,6 +17,6 @@ Only the items listed in `dishes.json` can be served; not every food item from t
 
 ## Works well with
 
-- [Display Delight Fabric](https://modrinth.com/mod/display-delight-fabric): for [Expanded Delight](https://modrinth.com/mod/expanded-delight), [Cultural Delights \[Fabric\]](https://modrinth.com/mod/cultural-delights-fabric), [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) and [14 more](https://github.com/Create-me-a-Home/CMH-Dishes/blob/main/docs/compatibility.md#display-delight-fabric). It places their foods in 3D; the dishes listed here are the ones it does not cover.
-- [3D Placeable Food](https://modrinth.com/mod/3d-placeable-food): for Minecraft's own meals and bowl foods, set down in 3D.
-- [Pumpkin Pie Delight](https://modrinth.com/mod/pumpkin-pie-delight): for Minecraft's pumpkin pie, placed and sliced like the Farmer's Delight pies.
+- **Display Delight Fabric** ([Modrinth](https://modrinth.com/mod/display-delight-fabric), [GitHub](https://github.com/cargocats/DisplayDelight)): for [Expanded Delight](https://modrinth.com/mod/expanded-delight), [Cultural Delights \[Fabric\]](https://modrinth.com/mod/cultural-delights-fabric), [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) and [14 more](https://github.com/Create-me-a-Home/CMH-Dishes/blob/main/docs/compatibility.md#display-delight-fabric). It places their foods in 3D; the dishes listed here are the ones it does not cover.
+- **3D Placeable Food** ([Modrinth](https://modrinth.com/mod/3d-placeable-food)): for Minecraft's own meals and bowl foods, set down in 3D.
+- **Pumpkin Pie Delight** ([Modrinth](https://modrinth.com/mod/pumpkin-pie-delight), [GitHub](https://github.com/Chailotl/pumpkin-pie)): for Minecraft's pumpkin pie, placed and sliced like the Farmer's Delight pies.
