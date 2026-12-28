@@ -1,0 +1,38 @@
+name: Update Modrinth description
+
+# Lancement manuel seulement : rien ne part sur Modrinth sans l'accord de Peyrlac.
+# Envoie modrinth-description.md comme description de la page Modrinth du projet (MODRINTH_PROJECT_ID).
+# Rien n'est envoye si la page a deja ce texte (fins de ligne et blancs de fin ignores).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    env:
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$MODRINTH_PROJECT_ID" ] || { echo "::error::MODRINTH_PROJECT_ID manquant (variable du depot)"; exit 1; }
+          [ -n "$MODRINTH_TOKEN" ] || { echo "::error::MODRINTH_TOKEN manquant"; exit 1; }
+          [ -s modrinth-description.md ] || { echo "::error::modrinth-description.md absent ou vide"; exit 1; }
+          api=https://api.modrinth.com/v2
+          curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID" > project.json
+          # Hors d'un if : une erreur de jq arrete l'etape au lieu d'envoyer.
+          same=$(jq --rawfile b modrinth-description.md 'def norm: gsub("\r"; "") | sub("\\s+$"; "");
+            (.body | norm) == ($b | norm)' project.json)
+          if [ "$same" = true ]; then echo "Modrinth : la description est deja a jour, rien n'est envoye."; exit 0; fi
+          jq -n --rawfile b modrinth-description.md '{body: $b}' > body.json
+          curl -sS --fail-with-body -X PATCH "$api/project/$MODRINTH_PROJECT_ID" \
+            -H "Authorization: $MODRINTH_TOKEN" -H "Content-Type: application/json" --data-binary @body.json
+          echo "Modrinth : description envoyee."

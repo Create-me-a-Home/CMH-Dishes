@@ -1,0 +1,84 @@
+name: Update Modrinth gallery
+
+# Lancement manuel seulement : rien ne part sur Modrinth sans l'accord de Peyrlac.
+# modrinth-gallery.json liste les images de la galerie, dans l'ordre : title, description, url et featured
+# (facultatif, une entree au plus). L'url est l'adresse raw.githubusercontent.com de l'image, sous docs/ ;
+# le fichier envoye est lu dans le depot, au chemin qui suit la branche dans l'url.
+# Chaque entree est cherchee dans la galerie par titre, puis par contenu pour une image sans titre
+# (Modrinth nomme ses fichiers par leur SHA-1). Absente : l'image est envoyee. Presente : seuls le titre,
+# la description, l'ordre et featured sont mis a jour s'ils different. Une image n'est jamais envoyee deux fois,
+# et les images de la galerie absentes du fichier ne sont pas touchees.
+# Pour remplacer une image deja en ligne : la supprimer sur Modrinth, puis relancer.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    env:
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID || secrets.MODRINTH_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check gallery file
+        run: |
+          set -euo pipefail
+          # Tout est verifie avant le premier envoi.
+          jq -e '(.gallery | type == "array") and all(.gallery[]; type == "object"
+            and (.title | type == "string" and length > 0) and (.description | type == "string")
+            and (.url | type == "string"
+              and test("^https://raw\\.githubusercontent\\.com/[^/]+/[^/]+/[^/]+/docs/[^?#]+\\.(png|jpe?g|gif|webp)$"))
+            and (.featured | . == null or type == "boolean"))
+            and ([.gallery[].title] | length == (unique | length))
+            and ([.gallery[].url] | length == (unique | length))
+            and ([.gallery[] | select(.featured == true)] | length <= 1)' modrinth-gallery.json > /dev/null \
+            || { echo "::error::modrinth-gallery.json invalide : il faut un tableau gallery, et par entree un title et une url uniques, une description, une url raw.githubusercontent.com vers une image png, jpg, gif ou webp sous docs/, et featured sur une entree au plus"; exit 1; }
+          jq -r '.gallery[].url | split("/")[6:] | join("/")' modrinth-gallery.json | while IFS= read -r path; do
+            case "$path" in *..*) echo "::error::Chemin refuse : $path"; exit 1 ;; esac
+            [ -f "$path" ] || { echo "::error::Image absente du depot : $path"; exit 1; }
+            [ "$(stat -c %s "$path")" -le 5242880 ] || { echo "::error::$path depasse 5 Mio, la limite de Modrinth"; exit 1; }
+          done
+
+      - name: Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$MODRINTH_PROJECT_ID" ] || { echo "::error::MODRINTH_PROJECT_ID manquant (variable du depot)"; exit 1; }
+          [ -n "$MODRINTH_TOKEN" ] || { echo "::error::MODRINTH_TOKEN manquant"; exit 1; }
+          api=https://api.modrinth.com/v2
+          curl -fsS -H "Authorization: $MODRINTH_TOKEN" "$api/project/$MODRINTH_PROJECT_ID" > project.json
+          n=$(jq '.gallery | length' modrinth-gallery.json)
+          for ((i = 0; i < n; i++)); do
+            jq --argjson i "$i" '.gallery[$i] | .featured //= false | .ordering = $i
+              | .path = (.url | split("/")[6:] | join("/"))' modrinth-gallery.json > entry.json
+            title=$(jq -r .title entry.json)
+            path=$(jq -r .path entry.json)
+            sha=$(sha1sum "$path" | cut -d' ' -f1)
+            live=$(jq -c --slurpfile e entry.json --arg sha "$sha" '.gallery
+              | (map(select(.title == $e[0].title)) + map(select((.raw_url // .url) | contains($sha)))) | first // empty' project.json)
+            q=$(jq -r '"featured=\(.featured)&title=\(.title | @uri)&description=\(.description | @uri)&ordering=\(.ordering)"' entry.json)
+            same=false
+            if [ -n "$live" ]; then
+              same=$(jq --slurpfile e entry.json '$e[0] as $x | .title == $x.title and (.description // "") == $x.description
+                and .featured == $x.featured and .ordering == $x.ordering' <<< "$live")
+            fi
+            if [ -z "$live" ]; then
+              ext=$(printf '%s' "${path##*.}" | tr '[:upper:]' '[:lower:]')
+              case "$ext" in jpg) type=jpeg ;; *) type=$ext ;; esac
+              curl -sS --fail-with-body -X POST "$api/project/$MODRINTH_PROJECT_ID/gallery?ext=$ext&$q" \
+                -H "Authorization: $MODRINTH_TOKEN" -H "Content-Type: image/$type" --data-binary "@$path"
+              echo "Ajoutee : $title"
+            elif [ "$same" = true ]; then
+              echo "Deja a jour : $title"
+            else
+              url=$(jq -r '.url | @uri' <<< "$live")
+              curl -sS --fail-with-body -X PATCH "$api/project/$MODRINTH_PROJECT_ID/gallery?url=$url&$q" \
+                -H "Authorization: $MODRINTH_TOKEN"
+              echo "Mise a jour : $title"
+            fi
+          done
