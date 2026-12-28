@@ -1,3 +1,60 @@
 {
-  "gallery": []
+  "gallery": [
+    {
+      "title": "Every dish",
+      "description": "All 114 dishes from 17 mods at a glance, one portion each.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/00-every-dish.png",
+      "featured": true
+    },
+    {
+      "title": "Let's Do Candlelight",
+      "description": "22 dishes: Beef Tartare, Beef with Mushrooms in white Wine and Potatoes, Chicken Teriyaki, Chicken with Vegetables, Fillet Steak, Harvest Plate, Roastbeef with Carrots, Roasted Lamb with Lettuce, Beetroot Salad, Salad, Bolognese, Chicken Alfredo, Pasta with Bolognese, Pasta with Lettuce, Pasta with Mozzarella, Mousse au Chocolate, Khinkali, Mushroom Soup, Tomato Soup, Omelette, Salmon on white Wine Sauce and Tropical Fish Supreme. The soups simmer and steam.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/01-lets-do-candlelight.gif"
+    },
+    {
+      "title": "Let's Do Farm & Charm",
+      "description": "21 dishes: Bacon with Eggs, Barley Patty with Potatoes, Beef Patty with Vegetables, Lamb with Corn, Sausage with Oat Patty, Barley Soup, Onion Soup, Potato Soup, Simple Tomato Soup, Chicken Wrapped In Bacon With Noodles, Pasta with Onion Sauce, Cooked Cod, Cooked Salmon, Corn Grits, Farmer Salad, Goulash, Oatmeal with Strawberries, Roasted Chicken and the Nettle, Ribwort and Strawberry Tea Cups. The soups simmer and steam, the teas steam.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/02-lets-do-farm-charm.gif"
+    },
+    {
+      "title": "Let's Do Bakery",
+      "description": "26 dishes: slices of Apple Pie, Glowberry Tart, Linzer Tart, Chocolate Tart, Bundt Cake, Chocolate Cake, Chocolate Gateau, Pudding, Strawberry Cake and Sweetberry Cake; Apple, Strawberry and Sweetberry Cupcakes; Chocolate, Strawberry and Sweetberry Glazed Cookies; MissLilitu Biscuit, Sandwich, Vegetable Sandwich, Grilled Bacon Sandwich, Grilled Salmon Sandwich, Bread with Jam, Croissant, Jam Roll, Stuffed Cornet and Chocolate Truffle.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/03-lets-do-bakery.png"
+    },
+    {
+      "title": "Let's Do Meadow",
+      "description": "5 dishes: Cheese Roll, Cheese Sandwich, Slice of Cheese Tart, Slice of Cheesecake and Buffalo Sausage with Cheese.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/04-lets-do-meadow.png"
+    },
+    {
+      "title": "Nature's Delight",
+      "description": "8 dishes: Alfredo Pasta, Cocada, Coconut Bread, Coconut Pancakes, Fafaru, Slice of Manakish, Sweet And Savory Saute and Turnip Tagine.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/05-natures-delight.png"
+    },
+    {
+      "title": "Nether's Delight",
+      "description": "7 dishes: Grilled Strider, the Plates of Stuffed Hoglin Ham, Roast and Snout, Magma Gelatin, Nether Skewer and Strider Moss Stew. The Nether dishes sit on glowing embers that throw a spark now and then, the Magma Gelatin glows from below and the stew simmers and steams.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/06-nethers-delight.gif"
+    },
+    {
+      "title": "Oh The Biomes We've Gone",
+      "description": "4 dishes: Allium Oddion Soup, White Puffball Stew, Blueberry Pie and Green Apple Pie. The soup and the stew simmer and steam.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/07-oh-the-biomes-weve-gone.gif"
+    },
+    {
+      "title": "Hexalia",
+      "description": "4 dishes: Chillberry Pie, Mandrake Stew, Spicy Sandwich and Galeberries Cookie. The Chillberry Pie glints with frost and sheds a cold mist, the stew simmers and steams.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/08-hexalia.gif"
+    },
+    {
+      "title": "Ocean's Delight, Ender's Delight and Aquamirae",
+      "description": "7 dishes: Cabbage Wrapped Elder Guardian from Ocean's Delight; Mite Crust, Shulker Filet and Shulker Mollusk from Ender's Delight; Poseidon Breakfast, Sea Casserole and Sea Stew from Aquamirae. The Sea Stew simmers and steams.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/09-oceans-delight-enders-delight-and-aquamirae.gif"
+    },
+    {
+      "title": "Other mods",
+      "description": "10 dishes: Nether Salad from Farmer's Delight; Sweet Roll, Chocolate Glazed Berries and Builder's Tea from Create; Cherry Pie and Kiwi Pie from Clutter; Escargot and Tuna Sandwich from Spawn; Pretzel from Let's Do Brewery; Ginger Bread Man from The Aether. The Builder's Tea steams.",
+      "url": "https://raw.githubusercontent.com/Create-me-a-Home/CMH-Dishes/main/docs/images/1.1.0/10-other-mods.gif"
+    }
+  ]
 }
